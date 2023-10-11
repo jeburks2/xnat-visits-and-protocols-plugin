@@ -1,0 +1,20 @@
+#if ($item && $item.getProperty("id"))
+    <script>
+        YAHOO.util.Event.onDOMReady( function() {
+            var callback={
+                success:function(oResponse){
+                    var divForExperiments=document.getElementById("divForExperiments");
+                    divForExperiments.innerHTML=oResponse.responseText;
+                    divForExperiments.style.display='block';
+                    closeModalPanel("load_history");
+                },
+                failure:function(oResponse){
+                    closeModalPanel("load_history");
+                    xModalMessage('Error', oResponse);
+                }
+            };
+            openModalPanel("load_history","Retrieving Visit Data...");
+            YAHOO.util.Connect.asyncRequest('GET',serverRoot +'/app/template/VisitHelper.vm/search_value/$item.getProperty("id")/search_element/xnat:pVisitData/search_field/xnat:pVisitData.ID/project/$project',callback,null);
+        });
+    </script>
+#end

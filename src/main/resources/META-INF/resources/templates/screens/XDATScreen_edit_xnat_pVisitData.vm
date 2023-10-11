@@ -1,0 +1,127 @@
+#* @vtlvariable name="om" type="org.nrg.xdat.om.XnatPvisitdata" *#
+
+$page.setTitle("XDAT")
+$page.setLinkColor($ui.alink)
+$page.setVlinkColor($ui.vlink)
+#if ($data.message)
+<DIV class="error">$data.message</DIV><br>
+#end
+<p>
+
+#if(!$project)
+  #if($om.getProject())
+    #set($project = $om.getProject())
+  #else
+  	#set($project=$om.getProject())
+  #end
+#end
+
+#if(!$subject_id)
+  #if($!item.getProperty("subject_id"))
+    #set($subject_id=$!item.getProperty("subject_id"))
+  #else
+    #set($subject_id = "$!part_id" )
+  #end
+#end
+
+#parse("/screens/VisitFunctions.vm")
+#parse("/screens/VisitExperimentLoader.vm")
+
+<form name="form1" method="post" action="$link.setAction("ModifyPvisit")">
+    #if($vr)
+        <font color="red">Invalid parameters:<BR>$vr.toHTML()</font>
+    <HR>
+    #end
+
+    #if($om.getId())
+        <input type="hidden" id="$!item.getXSIType()/id" name="$!item.getXSIType()/id" value="$om.getId()">
+    #end
+
+    <table width="450">
+      <tr>
+        <td align="left"><label for="$!item.getXSIType()/project">Project</label></td>
+        <td>
+          #if($om.getId())
+            <div id="project_placeholder">$!om.getProjectDisplayID()</div>
+          #end
+            <select #if($om.getId()) style="display:none" #end id="$!item.getXSIType()/project" name="$!item.getXSIType()/project" style="width: 100%;" disabled=true></select>
+
+        </td>
+      </tr>
+
+      <tr>
+        <td align="left"><label for="$!item.getXSIType()/subject_id">Subject</label></td>
+        <td>
+          #if($om.getId())
+            <div id="subject_placeholder">$!om.getSubjectData().getLabel() </div>
+          #end
+            <select #if($om.getId()) style="display:none" #end  id="$!item.getXSIType()/subject_id" name="$!item.getXSIType()/subject_id" style="width: 100%;" disabled=true>
+              <option>(Select a project)</option>
+            </select>
+
+        </td>
+      </tr>
+
+        <tr>
+          <TH align=center colspan=2>Visit Details</TH>
+        </tr>
+        <tr id="visit_entry">
+          <TD align=left><label for="$!item.getXSIType()/visit_name">Visit</label></TD>
+          <TD align=left>
+            <input type="text" id="$!item.getXSIType()/visit_name" name="$!item.getXSIType()/visit_name" style="width: 100%;" disabled=true>
+          </td>
+        </tr>
+        <tr id="visit_type_entry">
+          <TD align=left><label for="$!item.getXSIType()/visit_type">Visit Type</label></TD>
+          <TD align=left>
+            <select id="$!item.getXSIType()/visit_type" name="$!item.getXSIType()/visit_type" style="width: 100%;" disabled=true>
+              <option>(Select a visit type)</option>
+            </select>
+          </td>
+        </tr>
+        <TR>
+          <TD align=left><label for="$!item.getXSIType()/date">Date</label></TD>
+          <TD align=left>
+              <input type="text" id="$!item.getXSIType()/date" name="$!item.getXSIType()/date" #if ($!om.getDate()) value="$turbineUtils.formatDate($om.getDate(), "MM/dd/yyyy")" #end>
+              <script type="text/javascript">insertCalendar(document.getElementById("$!item.getXSIType()/date"), "Visit Date");</script>
+          </TD>
+        </TR>
+        <TR>
+            <TD align=left><label for="xnat:pVisitData/genericData/experimentData/ID">Visit ID</label></TD>
+            <TD align=left>
+                #if($!om.getId())
+                    $om.getId()
+                #else
+                    Auto Generated
+                #end
+            </TD>
+        </TR>
+        <TR>
+            <TD align=left><label for="xnat:pVisitData/genericData/experimentData/LABEL">Label</label></TD>
+            <TD align=left>
+                #if($!om.getLabel())
+                    $om.getLabel()
+                #else
+                    Auto Generated
+                #end
+            </TD>
+        </TR>
+
+        #xdatEditProps($item $edit_screen)
+        <input type="hidden" name="destination" value="$!destination"/>
+        <TR><TD COLSPAN=2 ALIGN=center><input type="button" onclick="javascript:history.go(-1)" value="Back">
+        &nbsp;&nbsp;&nbsp;
+        <input type="submit" name="eventSubmit_doSetup" id="eventSubmit_doSetup" value="Submit" disabled="true"/></TD></TR>
+    </table>
+</form>
+
+#if( $!item.getProperty("ID") != "")
+    <h3>Experiments</h3>
+    <br>
+    <div id="divForExperiments">
+    </div>
+#end
+<script type="text/javascript" LANGUAGE="javascript">
+    window.ProjectSubjectManager = new VisitNameTypeSelector('$!om.getId()');
+    window.ProjectSubjectManager.init();
+</script>

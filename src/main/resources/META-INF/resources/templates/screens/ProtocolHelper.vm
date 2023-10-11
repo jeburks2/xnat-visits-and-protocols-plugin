@@ -1,0 +1,37 @@
+### This is required the turbineUtils is not declared in the xnat_subjectData_assessors.vm if loaded with Protocol
+#* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
+
+#if(!$project)
+  #set($project = $!om.getProject())
+#end
+
+#set($hasProtocol = false)
+#if($!SubjectVisitInfo.getProtocol())
+    <script>
+    var dataTypeOptions = { '':'[SELECT]'
+    #foreach($dt in $dataTypeOptions)
+        , '$dt.getValue()':'$dt.getLabel()'
+    #end
+    };
+    var assessorTypeOptions = { '':'[SELECT]'
+    #foreach($at in $assessorTypeOptions)
+        , '$at.getValue()':'$at.getLabel()'
+    #end
+    };
+    XNAT.data.page.protocol = $jsonProtocol; // this may end up disappearing from the DOM
+    XNAT.data.page.subject = { visits: $jsonVisits, unexpectedVisits: $jsonUnexpectedVisits }; // this may end up disappearing from the DOM
+    </script>
+    #set($hasProtocol = true)
+#elseif($!MissingDataType)
+    <script>
+    alert('Warning: This project has an invalid protocol assigned to it with the following missing data type: '+$!MissingDataType+
+    '\n\nContact the project owner or system administrator for resolution.');
+    </script>
+#end
+
+<div id="visitController" ng-app="subjectVisits" ng-controller="SubjectVisitController" class="ng-cloak">
+    #parse("screens/xnat_subjectData/xnat_subjectData_assessors_protocolAware.vm")
+    #if ($hasProtocol)
+        #parse("screens/xnat_subjectData/xnat_subjectData_visits.vm")
+    #end
+</div>

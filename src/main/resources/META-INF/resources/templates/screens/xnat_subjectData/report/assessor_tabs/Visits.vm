@@ -1,0 +1,113 @@
+<!-- title: Visits &amp; Experiments -->
+<!-- divName: Visits &amp; Experiments -->
+
+
+#if(!$project)
+    #set($project = $!om.getProject())
+#end
+
+#if(!$subject_id)
+    #set($subject_id = $!om.getId())
+#end
+<script>
+YAHOO.util.Event.onDOMReady( function() {
+  openModalPanel("load_history","Retrieving Visit Data...");
+
+  $.get(serverRoot +'/app/template/ProtocolHelper.vm/search_value/$om.getId()/search_element/xnat:subjectData/search_field/xnat:subjectData.ID/project/$project', null, function (data){
+	  loadVisits(data);
+      closeModalPanel("load_history");
+  }, 'html');
+
+
+
+});
+</script>
+
+#parse("/screens/VisitFunctions.vm")
+
+<div id="hideAssessors" style="display:none">
+</div>  <!-- hideAssessors end -->
+
+<script type="text/ng-template" id="template.dialog.openVisit">
+	<div class="dialog-header-warning" ng-show="cachedVisit.terminal"><span class="icon icon-sm icon-alert"></span>&nbsp;{{dialog.openVisit.labels.lastVisitTerminalWarning}}</div>
+	<div class="dialogHeader"><span ng-bind="addEdit"></span> <span ng-bind="labels.expected"></span> <span ng-bind="labels.visit"></span></div>
+	<p class="dialog-description" ng-bind-html="dialog.openVisit.labels.description"></p>
+	<br>
+	<table class="highlightHelpLayout ad-hoc-subject-visit"><tbody>
+		<tr>
+			<td class="protocol-label">
+				<label class="protocol-label inline">{{dialog.openVisit.labels.date.field}}</label>
+			</td>
+			<td class="protocol-field">
+				<span id="adHocDatePicker" class="single future us" data-validate="onblur" data-input-id="adHocDateInput" data-input-name="adHocDateInput"><input type="text" id="adHocDateInput" name="adHocDateInput" class="ez_cal single date validate onblur us" ng-model="cachedVisit.date" style="width: 100px"/></span>&nbsp;&nbsp;<span class="icon icon-sm icon-event" ng-click="openCalendar()"></span>
+			</td>
+			<td class="validation-error protocol-directions" ng-show="dialog.openVisit.labels.validationErrors.date" ng-bind="dialog.openVisit.labels.validationErrors.date"></td>
+			<td class="protocol-directions" ng-hide="dialog.openVisit.labels.validationErrors.date" ng-bind-html="dialog.openVisit.labels.date.directions"></td>
+		</tr>
+		<!-- add optional visit name field here -->
+	    <!-- tr>
+			<td class="protocol-label" colspan="2">
+				<input type="checkbox" ng-model="cachedVisit.terminal" ng-disabled="!protocol.allowUnexpectedAdHocVisits"/>&nbsp;&nbsp;<label class="protocol-label" style="display: inline; position: relative; top: -2px;">{{dialog.openVisit.labels.terminal.field}}</label>
+			</td>
+			<td class="protocol-directions" ng-bind-html="dialog.openVisit.labels.terminal.directions"></td>
+		</tr -->
+	<tbody></table>
+</script>
+<script type="text/ng-template" id="template.dialog.adHocSubjectVisit">
+	<div class="dialog-header-warning" ng-show="cachedVisit.terminal"><span class="icon icon-sm icon-alert"></span>&nbsp;{{dialog.adHocSubjectVisit.labels.terminalWarning}}</div>
+	<div class="dialogHeader">{{dialog.adHocSubjectVisit.labels.header}}</div>
+	<p class="dialog-description" ng-bind-html="dialog.adHocSubjectVisit.labels.description"></p>
+	<br/>
+	<table class="highlightHelpLayout ad-hoc-subject-visit"><tbody>
+		<tr>
+			<td class="protocol-label">
+				<label class="protocol-label inline">{{dialog.adHocSubjectVisit.labels.name.field}}</label>
+			</td>
+			<td class="protocol-field">
+				<input type="text" ng-model="cachedVisit.name"/>
+			</td>
+			<td class="validation-error protocol-directions" ng-show="dialog.adHocSubjectVisit.labels.validationErrors.name" ng-bind="dialog.adHocSubjectVisit.labels.validationErrors.name"></td>
+			<td class="protocol-directions" ng-bind-html="dialog.adHocSubjectVisit.labels.name.directions"></td>
+		</tr>
+		<tr>
+			<td class="protocol-label">
+				<label class="protocol-label inline">{{dialog.adHocSubjectVisit.labels.date.field}}</label>
+			</td>
+			<td class="protocol-field">
+				<span id="adHocDatePicker" class="single us" data-validate="onblur" data-input-id="adHocDateInput" data-input-name="adHocDateInput"><input type="text" id="adHocDateInput" name="adHocDateInput" class="ez_cal single date validate onblur us" ng-model="cachedVisit.date" style="width: 100px"/></span>&nbsp;&nbsp;<span class="icon icon-sm icon-event" ng-click="openCalendar()"></span>
+			</td>
+			<td class="validation-error protocol-directions" ng-show="dialog.adHocSubjectVisit.labels.validationErrors.date" ng-bind="dialog.adHocSubjectVisit.labels.validationErrors.date"></td>
+			<td class="protocol-directions" ng-bind-html="dialog.adHocSubjectVisit.labels.date.directions"></td>
+		</tr>
+		<tr>
+			<td class="protocol-label" colspan="2">
+				<input type="checkbox" ng-model="cachedVisit.terminal" ng-disabled="!protocol.allowUnexpectedAdHocVisits"/>&nbsp;&nbsp;<label class="protocol-label" style="display: inline; position: relative; top: -2px;">{{dialog.adHocSubjectVisit.labels.terminal.field}}</label>
+			</td>
+			<td class="protocol-directions" ng-bind-html="dialog.adHocSubjectVisit.labels.terminal.directions"></td>
+		</tr>
+	<tbody></table>
+</script>
+<script type="text/ng-template" id="template.dialog.confirm.removeExperimentDeviation">
+	<div class="dialogHeader" ng-bind="dialog.confirm.removeExperimentDeviation.labels.question"></div>
+	<br/>
+	<ul style="list-style-type: none;">
+		<li ng-show="deviation.visit.type"><span class="bold" ng-bind="dialog.confirm.removeExperimentDeviation.labels.directions.visit"></span>: <span ng-bind="deviation.visit.type"></span></li>
+		<li ng-show="deviation.experiment"><span class="bold" ng-bind="dialog.confirm.removeExperimentDeviation.labels.directions.experiment"></span>: <span ng-bind="deviation.experiment.name"></span></li>
+		<li ng-show="deviation.subtype">&nbsp;&nbsp;-&nbsp;<span class="bold" ng-bind="dialog.confirm.removeExperimentDeviation.labels.directions.subtype"></span>: <span ng-bind="deviation.subtype"></span></li>
+		<li ng-show="deviation.assessor">&nbsp;&nbsp;-&nbsp;<span class="bold" ng-bind="dialog.confirm.removeExperimentDeviation.labels.directions.assessor"></span>: <span ng-bind="deviation.assessor.name"></span></li>
+	</ul>
+</script>
+
+<!-- Upgraded to AngularJS 1.8.2 -->
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel='stylesheet' href='$content.getURI("style/protocols.css")' />
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-resource.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/common.js"></script>
+<script src="$content.getURI('')/scripts/protocols/visits.js"></script>
+<script src="$content.getURI('')/scripts/protocols/services.js"></script>
+<script src="$content.getURI('')/scripts/protocols/directives.js"></script>
+<script src="$content.getURI('')/scripts/protocols/i18n/angular-locale_en-US.js"></script>

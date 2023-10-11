@@ -1,0 +1,82 @@
+#* @vtlvariable name="om" type="org.nrg.xdat.om.XnatPvisitdata" *#
+$page.setTitle("XDAT")
+$page.setLinkColor($ui.alink)
+$page.setVlinkColor($ui.vlink)
+#if ($data.message)
+<DIV class="error">$data.message</DIV><br>
+#end
+<p>
+
+    #if($project)
+
+    #else
+        #if($om.getProject())
+            #set($project = $om.getProject())
+        #else
+            #set($project=$om.getProject())
+        #end
+    #end
+
+#if($subject_id)
+
+#else
+    #if($!item.getProperty("subject_id"))
+        #set($subject_id=$!item.getProperty("subject_id"))
+    #else
+        #set($subject_id = "$!part_id" )
+    #end
+#end
+
+#parse("/screens/VisitFunctions.vm")
+#parse("/screens/VisitExperimentLoader.vm")
+
+<table>
+    <tr>
+        <td valign="top" colspan="2">
+            <h3>Visit details</h3>
+            <ul class="report-section">
+                <li>
+                    <strong>Project:</strong>
+                    $!om.getProjectDisplayID()
+                </li>
+                <li>
+                    <strong>Subject:</strong>
+                    $!om.getSubjectData().getLabel()
+                </li>
+                <li>
+                    <strong>Visit:</strong>
+                    $om.getVisitName()
+                </li>
+                <li>
+                    <strong>Visit Type:</strong>
+                    $om.getVisitType()
+                </li>
+                <li>
+                    <strong>Date:</strong>
+                    $om.getDate()
+                </li>
+                <li>
+                    <strong>Visit ID:</strong>
+                    $om.getId()
+                </li>
+                <li>
+                    <strong>Visit/Subject Label:</strong>
+                    $om.getLabel()
+                </li>
+            </ul>
+            <h3>Experiments</h3>
+            <div class="report-section">
+                <div id="divForExperiments"></div>
+            </div>
+        </td>
+        <td valign="top">
+            <table>
+                <tr>
+                    <td valign="top" align="right">
+                        #parse($turbineUtils.getTemplateName("actions",$om.getXSIType(),$project))
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>

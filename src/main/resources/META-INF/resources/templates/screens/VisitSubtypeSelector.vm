@@ -1,0 +1,346 @@
+## dropdown menus for visit and subtype on the subject assessor creation and launch upload applet screens
+#* @vtlvariable name="om" type="org.nrg.xdat.om.XnatSubjectassessordata" *#
+<!-- Sequence: 50 -->
+
+#if (!$!visit && $!om.getVisit())
+    #set ($visit = $!om.getVisit())
+#end
+#if (!$!subtype)
+    #if ($!om.getSubtype())
+        #set ($subtype = $!om.getSubtype())
+    #elseif ($!om.getProtocol())
+        #set ($subtype = $!om.getProtocol())
+    #end
+#end
+
+#if (!$project)
+    #set ($project = $!om.getProject())
+#end
+
+#if (!$subjectId)
+    #set ($subjectId = $!om.getSubjectId())
+#end
+
+#if ($item.getXSIType())
+    #set ($type = "$item.getXSIType()")
+    #set ($end = '/project')
+    #set ($projectLocation ="$type$end")
+    #set ($end = '/subject_id')
+    #set ($subjectLocation ="$type$end")
+    #set ($xsiPrefix = "${item.getXSIType()}.")
+#else
+    #set ($projectLocation ='project')
+    #set ($subjectLocation ='part_id')
+    #set ($xsiPrefix = "")
+#end
+
+<tr id="visit-row" style="display:none">
+    <th align="left"><label for="visit" class="select_label">Visit</label></th>
+    <td id="visit-col"><select id="visit" name="$!{xsiPrefix}visit"></select></td>
+</tr>
+<tr id="subtype-row" style="display:none;">
+    <th align="left"><label class="select_label">Subtype</label></th>
+    <td id="subtype-col"></td>
+</tr>
+
+
+<script type="text/javascript">
+    function VisitSelector(isUpdate = false) {
+        let selectedVisit = "$!visit", initialVisit = selectedVisit;
+        const initialType = "$!subtype";
+        let initialLabel;
+        let lastLabel;
+        let usrAddedLabel;
+        let confirmLabelAutoUpdate;
+        const replaceStr = 'XXX';
+        const datatype = '$!item.getXSIType()';
+        const datatypeIdStr = datatype.replace(/:/g, '\\:');
+        const labelField = '#' + datatypeIdStr + '\\/label';
+        const projField  = '#' + '$projectLocation.replaceAll(":", "\\\\:").replaceAll("/", "\\\\/")';
+        const subjField  = '#' + '$subjectLocation.replaceAll(":", "\\\\:").replaceAll("/", "\\\\/")';
+        const dateField  = '#' + datatypeIdStr + '\\/date';
+        const dateMonth  = '#' + datatypeIdStr + '\\.date\\.month';
+        const dateDay    = '#' + datatypeIdStr + '\\.date\\.date';
+        const dateYear   = '#' + datatypeIdStr + '\\.date\\.year';
+
+        this.init = function() {
+            lastLabel = initialLabel = $(labelField).val();
+            confirmLabelAutoUpdate = initialLabel !== '';
+            populateVisitMenu();
+            $(document.getElementById('$subjectLocation')).change(function(){
+                populateVisitMenu();
+            });
+            $("#visit").on('change',function(){
+                updateSelectedVisit($(this).val());
+                updateSubtypeSelect();
+                updateSessionLabel();
+                updateCustomVariables();
+            });
+            $(labelField).on('change', function() {
+                var newLabel = $(this).val();
+                setUsrAddedLabel(newLabel);
+                lastLabel = newLabel;
+            });
+            $(dateField + ', ' + dateMonth + ', ' + dateDay + ', ' + dateYear).change(function() {
+                updateSessionLabel();
+            });
+        };
+
+        function setUsrAddedLabel(newLabel) {
+            usrAddedLabel = newLabel.includes(lastLabel) ? newLabel.replace(lastLabel, replaceStr) : newLabel;
+        }
+
+        function applyUsrAddedLabel(newLabel) {
+            return usrAddedLabel ? usrAddedLabel.replace(replaceStr, newLabel) : newLabel;
+        }
+
+        function updateSelectedVisit(newSelectedVisit) {
+            selectedVisit = newSelectedVisit;
+        }
+
+        function getDate() {
+            if ($(dateField).length === 1) {
+                return $(dateField).val();
+            } else {
+                // month starts with 0 :(
+                var month = $(dateMonth).val();
+                if (month !== 'bad') {
+                    month = parseInt(month) + 1;
+                }
+                var dt = month + '/' +
+                        $(dateDay).val() + '/' +
+                        $(dateYear).val();
+                if (dt.includes('bad')) {
+                    return '';
+                }
+                return dt;
+            }
+        }
+
+        function updateSubtypeSelect() {
+            let allSubtypeSelects = $('.subtype-select');
+            allSubtypeSelects.hide();
+            allSubtypeSelects.prop('name', 'junk'); // prevent multiple values from being submitted
+            let subtypeSelId = '#' + selectedVisit + '-subtype-select';
+            let target = $(subtypeSelId);
+            if (target.length === 1) {
+                if (initialType) {
+                    let opt = $(subtypeSelId + ' option[value="' + initialType + '"]');
+                    if (opt) opt.prop('selected', true);
+                }
+                target.prop('name', '${xsiPrefix}protocol');
+                target.show();
+                $('#subtype-row').show();
+            } else {
+                $('#subtype-row').hide();
+            }
+        }
+
+        function updateSessionLabel() {
+            if (isUpdate || $(labelField).length === 0 || $('#visit-row:visible').length === 0) {
+                return;
+            }
+            let waitDialog;
+            const date = getDate();
+            $.ajax({
+                method: 'POST',
+                url: XNAT.url.restUrl('/xapi/protocols/generate_label'),
+                data: {
+                    visitid: selectedVisit,
+                    datatype: datatype,
+                    subtype: $('.subtype-select:visible').val(),
+                    date: date,
+                    dateFormat: 'MM/dd/yyyy',
+                    project: $(projField).val(),
+                    subject: $(subjField).val() || window.psm.defaultSubject
+                },
+                dataType: "text",
+                beforeSend: function () {
+                    if (confirmLabelAutoUpdate || (usrAddedLabel && !usrAddedLabel.includes(replaceStr))) {
+                        let msg = confirmLabelAutoUpdate ? 'Do you want to proceed with automatic session label generation? ' +
+                                'Selecting "Cancel" will keep "' + $(labelField).val() + '" and might not abide the labelling ' +
+                                'rules of the protocol.' : "You have manually modified the session " +
+                                "label, do you want to allow it to update based on the other parameters you've changed?"
+                        if (!confirm(msg)) {
+                            return false;
+                        }
+                        confirmLabelAutoUpdate = false;
+                        usrAddedLabel = null;
+                    }
+                    waitDialog = XNAT.ui.dialog.static.wait('Determining label');
+                    return true;
+                },
+                success: function(label) {
+                    if (!label) {
+                        return;
+                    }
+                    lastLabel = applyUsrAddedLabel(label);
+                    $(labelField).val(lastLabel);
+                    setSessionValue($(labelField).get(0));
+                },
+                error: function(xhr) {
+                    if (xhr.status === 400) {
+                        XNAT.ui.dialog.message('Unable to set session label per protocol template', xhr.responseText);
+                    } else {
+                        console.log(xhr.responseText);
+                    }
+                },
+                complete: function() {
+                    if (waitDialog) {
+                        waitDialog.close();
+                    }
+                }
+            });
+        }
+
+        function updateCustomVariables() {
+           //Update the FORMS IO for the selected Visit and Subtype
+           try{
+              window.customFormComponents.refreshCustomFormComponents(selectedVisit,$('.subtype-select:visible').val());
+	        }catch(error) {
+	            console.error('Protocols Plugin:VisitSubtypeSelector.vm::Unable to refresh custom form components');
+	        }
+        }
+
+        function populateVisitMenu() {
+            $("#subtype-row").hide();
+            $('.subtype-select').remove();
+            let visitList = $('#visit').empty();
+            let currentProject = $(document.getElementById('$projectLocation')).val() || window.psm.defaultProject;
+            let currentSubject = $(document.getElementById('$subjectLocation')).val() || window.psm.defaultSubject;
+            if (!currentProject || !currentSubject) {
+                return;
+            }
+            let params = '?open=true';
+            #if ($!item.getXSIType())
+                params += '&type=$item.getXSIType()' + '&subtype=' + initialType;
+            #end
+            XNAT.xhr.getJSON({
+                url: XNAT.url.restUrl('/data/projects/' + currentProject + '/subjects/' + currentSubject + '/visits' + params),
+                success: function (openVisitList) {
+                    try {
+                        let visitRow = $("#visit-row");
+                        if (openVisitList.length > 0) {
+                            //There is an open visit. Is the visit which is open identical to
+                            //the visit of this experiment?
+                            //If yes, allow an edit of the subtype
+                            //If no, visit or subtype can not modified
+                            if (!initialVisit) {
+                                // cannot remove visit here, so only show this if no visit set
+                                visitList.append('<option value="">SELECT</option>');
+                            }
+                            let isExistingVisitOpen = false;
+                            $(openVisitList).each(function(i, visit){
+                                let selected = '';
+                                let vtype = visit.type ? visit.type : '(ad hoc)';
+                                if (initialVisit) {
+                                    if (visit.id === selectedVisit) {
+                                        isExistingVisitOpen = true;
+                                        selected = '" selected="true';
+                                        visitList.append('<option value="'+visit.id+selected+'">' + visit.name + " " +
+                                            vtype +'</option>');
+                                        }
+                                }else {
+                                    if (visit.id === selectedVisit) {
+                                            selected = '" selected="true';
+                                    }
+                                    visitList.append('<option value="'+visit.id+selected+'">' + visit.name + " " +
+                                            vtype +'</option>');
+                                }
+                                addSubtypes(visit);
+                            });
+                            if (!isExistingVisitOpen) {
+                                visitSelectHide();
+                                XNAT.xhr.getJSON({
+                                        url: XNAT.url.restUrl('/data/visits/' + initialVisit),
+                                        success: function (visit) {
+                                            var visitItem = visit.items[0];
+                                            var visitDisplay = visitItem.data_fields.visit_name + " " + visitItem.data_fields.visit_type;
+                                            document.getElementById('visit-col').innerHTML = visitDisplay ;
+                                            visitRow.append('<input type="hidden" id="$!{xsiPrefix}visit" name="$!{xsiPrefix}visit" value="'+ initialVisit+'">');
+                                        }
+                                });
+                            }
+                            visitRow.show();
+                            $('#visit').change();
+                        }else {
+                            selectedVisit = '';
+                            visitRow.hide();
+                            if (!usrAddedLabel) {
+                                $(labelField).val(initialLabel);
+                                setSessionValue($(labelField).get(0));
+                            }
+                        }
+                    } catch (e) {
+                        console.log(e);
+                    }
+                },
+                failure: function (xhr) {
+                    console.log(xhr);
+                },
+            });
+        }
+
+        function visitSelectHide(){
+          var visitSel = document.getElementById('visit');
+          visitSel.style.visibility = 'hidden';
+        }
+
+        function fireSubTypeChange() {
+              console.log("Called");
+              if (isUpdate) {
+                 var warningMsg = 'You are choosing to change the subtype of this experiment. You may have to change the session label before you change the subtype. The custom variables associated with the subtype may also be different. Do you want to proceed?';
+                 XNAT.dialog.open({
+                              width: 450,
+                              title: 'Confirm subtype change',
+                              content: warningMsg,
+                              buttons: [
+                                  {
+                                      label: 'OK',
+                                      isDefault: true,
+                                      close: true,
+                                      action: function () {
+                                          updateSessionLabel();
+                                          updateCustomVariables();
+                                      }
+                                  }
+                              ]
+                          });
+              }else {
+                updateSessionLabel();
+                updateCustomVariables();
+              }
+        }
+
+        function addSubtypes(visit) {
+            if (visit.subtypeMap && visit.subtypeMap.hasOwnProperty("$!item.getXSIType()")) {
+                let subtypeSelId = visit.id + '-subtype-select';
+                let subtypeOptions = "";
+                $.each(visit.subtypeMap["$!item.getXSIType()"], function(j, subtype) {
+                    subtypeOptions += '<option value="'+ subtype + '">' + subtype + '</option>';
+                });
+                let subtypeSel = $('<select id="' + subtypeSelId +
+                        '" class="subtype-select"  name="junk" style="display:none">' +
+                        subtypeOptions + '</select>');
+                $('#subtype-col').append(subtypeSel);
+                $('#' + subtypeSelId).change(function(){
+                    fireSubTypeChange();
+                });
+                $("#subtype-row").show();
+            } else {
+                $("#subtype-row").hide();
+            }
+        }
+    }
+
+
+
+    $(document).ready(function() {
+        let visitIdInput = $(document.getElementById('$xsiPrefix' + 'visit_id'));
+        if (visitIdInput.length > 0) {
+            visitIdInput.parents('tr').hide();
+        }
+        window.visitSelector = new VisitSelector($!editPage);
+        window.visitSelector.init();
+    });
+</script>

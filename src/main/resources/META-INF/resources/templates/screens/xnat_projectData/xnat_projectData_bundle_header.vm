@@ -1,0 +1,31 @@
+<script type="text/javascript">
+function addImages(visitId, subjectLabel, datatype, subtype){
+  XNAT.app.imageUploader.uploadImages({project: "$!project.getId()", subject: subjectLabel, visit: visitId,
+    protocol: subtype, datatype: datatype, modal: "$!siteConfig.getBooleanValue("uploadDicomViaModal")"});
+}
+
+function addExp(visitId, subjectId, datatype, subtype){
+  window.location = serverRoot+'/app/action/XDATActionRouter/xdataction/edit/search_element/'+datatype+
+          '/visit/'+visitId+'/subject_id/' +subjectId+ '/popup/false/project/$project.getId()';
+}
+
+var lastException;
+function showException(exception){
+  if(!lastException || lastException != exception){
+    lastException = exception;
+    alert("Deviation ID: "+exception);
+  }
+}
+
+if(!XNAT.app.tablePageLoadListeners){
+  XNAT.app.tablePageLoadListeners = [];
+}
+XNAT.app.tablePageLoadListeners.push(
+  function(id){
+    if(id && id.indexOf('vp_') >= 0){
+      $('#'+id+'_flt').hide();
+    }
+  }
+);
+
+</script>
