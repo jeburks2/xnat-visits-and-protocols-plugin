@@ -1,55 +1,94 @@
-# Public Repository of the Visit and Protocols Plugin as developed under the ELN Grant #
+# Visits & Protocols Plugin for XNAT (Java 21 / XNAT 1.10 fork)
 
-# Visits & Protocols Plugin for XNAT 1.7 #
+The Visits & Protocols (V&P) plugin lets XNAT project owners define study **protocols** (scheduled
+visits and the experiments expected at each one) and then track **visits** for each subject against them.
 
-This is a fork of the Visits & Protocols module from XNAT 1.6.5 implemented as an XNAT 1.7 plugin.
+This is a fork of the plugin developed by the Neuroinformatics Research Group at Washington University
+School of Medicine under the ELN grant. It is based on the 2023 `xnatx/eln-protocols` master on Bitbucket
+(plugin version 1.0.30, written for XNAT 1.8.5 / Java 8) and has been ported to build and run on
+**Java 21** and **XNAT 1.10.x**.
 
-The latest built versions of this plugin can be downloaded here: http://marketplace.xnat.org/plugin/visits-protocols-plugin-alpha-xnat-1-7/
+- Upstream (older, XNAT 1.7): https://github.com/NrgXnat/protocols
+- Upstream (newer, XNAT 1.8): https://bitbucket.org/xnatx/eln-protocols
 
-Here is some documentation in the form of a presentation I've given at the 2016 XNAT Workshop:
+## Compatibility
 
-https://docs.google.com/presentation/d/1Vkc3hSc76spnuYlXJcaNimP1r-_0MKeWIIrsKpbnGc8/edit?usp=sharing
+| Component | Version |
+|---|---|
+| Java | 21 |
+| Gradle | 9.4.1 (wrapper included) |
+| XNAT | 1.10.x (built against the 1.10.1 platform BOM, run on 1.10.3) |
 
-Formal Wiki documentation on the plugin is in the works following an official release of core XNAT 1.7
+It has not been tested against other XNAT versions.
 
-# Building #
-
-To build the plugin, run the following command from within the plugin folder:
+## Building
 
 ```bash
 ./gradlew jar
 ```
 
-On Windows, you may need to run:
+The plugin jar is written to `build/libs/protocols-<version>.jar`. The first build downloads dependencies
+from Maven Central and the NRG Artifactory (`nrgxnat.jfrog.io`), so it needs network access.
+The jar contains only the plugin; XNAT supplies all other libraries at runtime.
 
-```bash
-gradlew jar
-```
+## Installing
 
-If you haven't previously run this build, it may take a while for all of the dependencies to download.
+1. Copy the jar into the XNAT **plugins** directory (for example `/opt/xnat/home/plugins/`).
+2. Restart Tomcat (XNAT only loads plugins at startup).
+3. Check that `logs/protocols.log` appears in the XNAT home directory and that `application.log` and
+   Tomcat's `catalina.out` show no errors.
+4. Sign in as an administrator and open **Tools -> Manage Protocols**.
 
-You can verify your completed build by looking in the folder **build/libs**. It should contain a file named something like **protocols-plugin-1.0.0-SNAPSHOT.jar**. This is the plugin jar that you can install in your XNAT's **plugins** folder.
+To remove the plugin, delete the jar and restart Tomcat. The plugin's database tables
+(`xhbm_protocol`, `xhbm_visit_type`, `xhbm_project_protocol`, `xhbm_protocol_exception`,
+`xhbm_protocol_lineage`) are left in place.
 
-## Installing ##
+## Who can do what
 
-Installing the plugin is as simple as stopping the Tomcat server running your XNAT 1.7 application, copying the plugin jar above into your **plugins** folder, and restarting Tomcat. To verify that the plugin installed correctly:
+- **Site administrators** and users with the XNAT **Privileged** role can create, edit, delete and import
+  protocols and assign them to any project. They are not limited by a protocol's user whitelist.
+- **Project owners** can manage the protocol assigned to their project and its visits.
+- Other users see protocol and visit information according to XNAT's normal project permissions.
 
-# Log into your XNAT as an administrator once it's completed the start-up process.
-# Click the menu command **Administer->Protocols**.
-# And follow this updated tutorial documentation to get started:
+The Privileged-role check is in `ProtocolPermissions.isAdminOrPrivileged()` and in the Velocity templates.
 
-For Administrators and Project Owners...
-Protocol Management: https://wiki.xnat.org/pages/viewpage.action?pageId=21037137
+## Where things appear
 
-For Researchers & Data Collection Personnel
-Subject Visit Workflow: https://wiki.xnat.org/pages/viewpage.action?pageId=21495813
+- **Tools -> Manage Protocols**: create, edit and import protocols.
+- Project page: a **Protocol** tab and a **Manage Protocols** action (project owners, administrators and
+  Privileged users).
+- Subject page: a **Visits** tab showing expected and completed visits.
 
-## Fork notes (Java 21 / XNAT 1.10)
+## Changes in this fork
 
-This fork ports the plugin (based on the NRG Bitbucket eln-protocols master) to build on **Java 21**,
-**Gradle 9.4** and **XNAT 1.10.x**.
+- Build rewritten for Gradle 9 / Java 21 against the XNAT 1.10 platform; log4j 1.x and Groovy `@Slf4j`
+  replaced with slf4j.
+- AngularJS 1.8.2, angular-resource 1.8.2, UI-Bootstrap 2.5.6 and Bootstrap 3.3.2 / 4.5.2 are **bundled**
+  under `scripts/protocols/lib` and `style/lib` instead of being loaded from CDNs. XNAT sends a
+  Content-Security-Policy of `script-src 'self'`, which blocks CDN scripts and left the pages broken.
+- The "reload if Angular did not initialize" fallback is limited to two attempts instead of looping.
+- Removed the non-functional module build-info footer from the Manage Protocols page.
+- Added the Privileged-role permission described above.
 
-- Build: `./gradlew jar` -> `build/libs/protocols-<version>.jar`; copy to the XNAT `plugins` directory and restart Tomcat.
-- AngularJS, UI-Bootstrap and Bootstrap are bundled in the plugin (no CDN), because XNAT sends a
-  Content-Security-Policy of `script-src 'self'`.
-- Users with the XNAT **Privileged** role have the same protocol-management rights as site administrators.
+## Known limitations
+
+- Only partly tested on XNAT 1.10.3. The Manage Protocols page loads. Creating and saving protocols,
+  visit workflows, notification emails and the Privileged-role permissions have not been verified end to end.
+- The visit-notification job runs on the 1st and 15th of each month at 05:00 (see `ProtocolsConfig`).
+- Operations that call XNAT's own `canEdit` on experiments are decided by XNAT, not by this plugin.
+- In `ProjExpSubtype` and `ProtocolVisitSubjectHelper`, the "unexpected experiment" check reads
+  `isOwner(project) || !isSiteAdmin(user)`, which looks like an upstream typo. It is kept as-is for now.
+
+## Documentation
+
+The upstream documentation was written for earlier XNAT versions. Screens and some details differ, but the
+concepts are the same:
+
+- Protocol management: https://wiki.xnat.org/pages/viewpage.action?pageId=21037137
+- Subject visit workflow: https://wiki.xnat.org/pages/viewpage.action?pageId=21495813
+- 2016 XNAT Workshop presentation: https://docs.google.com/presentation/d/1Vkc3hSc76spnuYlXJcaNimP1r-_0MKeWIIrsKpbnGc8/edit?usp=sharing
+
+## License
+
+Simplified BSD (2-clause). Copyright (c) 2017, Washington University School of Medicine. See `LICENSE.txt`.
+Bundled third-party libraries (AngularJS, UI-Bootstrap, Bootstrap) are MIT licensed.
