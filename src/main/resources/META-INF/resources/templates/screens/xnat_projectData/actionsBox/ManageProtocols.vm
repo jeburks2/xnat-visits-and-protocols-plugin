@@ -1,5 +1,5 @@
 <!-- Sequence: 30 -->
-#if ($canEditOrDeleteProject)
+#if ($canEditOrDeleteProject || $user.isSiteAdmin() || $user.checkRole("Privileged"))
 <li class="yuimenuitem">
     <a class="yuimenuitemlabel" href="$content.getURI('')/app/template/ManageProtocol.vm">Manage Protocols</a>
 </li>

@@ -6,7 +6,7 @@
     <ul>
         #addGlobalCustomScreens("topBar/Tools")
 
-        #set ($canManageProtocols = $user.isSiteAdmin())
+        #set ($canManageProtocols = ($user.isSiteAdmin() || $user.checkRole("Privileged")))
         #if (!$canManageProtocols)
             #foreach($authority in $user.getAuthorities())
                 #if ($authority.getAuthority().endsWith("_owner"))

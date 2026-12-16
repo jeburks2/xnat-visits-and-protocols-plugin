@@ -10,6 +10,7 @@
 package org.nrg.xnat.restlet.extensions;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xnat.protocol.util.ProtocolPermissions;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.nrg.xdat.om.XdatStoredSearch;
@@ -72,12 +73,12 @@ public class ProjectProtocolResource extends AbstractProtocolResource {
 
     @Override
     public boolean allowDelete() {
-        return (Roles.isSiteAdmin(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(projectId));
+        return (ProtocolPermissions.isAdminOrPrivileged(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(projectId));
     }
 
     @Override
     public void handleDelete() {
-        if (!UserHelper.getUserHelperService(getUser()).isOwner(projectId) && !Roles.isSiteAdmin(getUser())) {
+        if (!UserHelper.getUserHelperService(getUser()).isOwner(projectId) && !ProtocolPermissions.isAdminOrPrivileged(getUser())) {
             getResponse().setStatus(Status.CLIENT_ERROR_FORBIDDEN);
             getResponse().setEntity("You do not have permissions to modify protocols associations with this project.", MediaType.TEXT_PLAIN);
             return;
@@ -88,7 +89,7 @@ public class ProjectProtocolResource extends AbstractProtocolResource {
 
     @Override
     public boolean allowPut() {
-        return (Roles.isSiteAdmin(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(projectId));
+        return (ProtocolPermissions.isAdminOrPrivileged(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(projectId));
     }
 
     @Override
@@ -100,7 +101,7 @@ public class ProjectProtocolResource extends AbstractProtocolResource {
             return;
         }
 
-        if (!UserHelper.getUserHelperService(getUser()).isOwner(projectId) && !Roles.isSiteAdmin(getUser())) {
+        if (!UserHelper.getUserHelperService(getUser()).isOwner(projectId) && !ProtocolPermissions.isAdminOrPrivileged(getUser())) {
             getResponse().setStatus(Status.CLIENT_ERROR_FORBIDDEN);
             getResponse().setEntity("You do not have permissions to modify protocols associations with this project.", MediaType.TEXT_PLAIN);
             return;

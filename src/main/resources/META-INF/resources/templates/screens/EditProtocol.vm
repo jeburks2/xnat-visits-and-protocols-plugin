@@ -2,7 +2,7 @@
 #* @vtlvariable name="data" type="org.apache.turbine.util.RunData" *#
 #* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
 #* @vtlvariable name="content" type="org.apache.turbine.services.pull.tools.ContentTool" *#
-#set($showUserList = !$turbineUtils.toBoolean($siteConfig.getProperty("restrictUserListAccessToAdmins", "true")) || $data.getSession().getAttribute("user").checkRole("Administrator"))
+#set($showUserList = !$turbineUtils.toBoolean($siteConfig.getProperty("restrictUserListAccessToAdmins", "true")) || $data.getSession().getAttribute("user").checkRole("Administrator") || $data.getSession().getAttribute("user").checkRole("Privileged"))
 
 <div ng-app="editProtocol" id="editProtocolDiv" class="manageProtocols">
   <div id="protocolWizard" ng-controller="EditProtocolController">
@@ -50,11 +50,11 @@
 </div>
 
 
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-resource.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular-resource.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/ui-bootstrap-tpls.js"></script>
 
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="$content.getURI('')/style/lib/bootstrap3/css/bootstrap.min.css" rel="stylesheet">
 <link rel='stylesheet' href='$content.getURI("style/protocols.css")'>
 <script src="$content.getURI('')/scripts/protocols/common.js"></script>
 <script src="$content.getURI('')/scripts/protocols/edit.js"></script>
@@ -577,8 +577,11 @@ $(document).ready(function(){
   // Stupid hack to reload the page when Angular doesn't initialize properly for some reason (probably due to all the YUI crap on the page)
   setTimeout(function(){
     if(!$('.ng-scope')[0]){
-      location.reload();
-    }
+      // Bounded retry: never reload more than twice, so a real failure is visible instead of looping forever.
+      var key = 'protocolsReload:'+location.pathname, n = parseInt(sessionStorage.getItem(key)||'0', 10);
+      if(n < 2){ sessionStorage.setItem(key, n+1); location.reload(); }
+      else { console.error('Protocols: AngularJS failed to initialize.'); }
+    } else { sessionStorage.removeItem('protocolsReload:'+location.pathname); }
   }, 100);
 
   $('.leftBar').remove();
@@ -590,7 +593,7 @@ $(document).ready(function(){
 });
 
 //Turn this into a service
-#if ($user.isSiteAdmin())
+#if ($user.isSiteAdmin() || $user.checkRole("Privileged"))
   var getExistingProjectsUrl = '$content.getURI('')/data/projects?format=application/json&sortBy=name&'+noCache();
 #else
   var getExistingProjectsUrl = '$content.getURI('')/data/projects?format=application/json&sortBy=name&owner=true&'+noCache();

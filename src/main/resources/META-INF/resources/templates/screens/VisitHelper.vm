@@ -1,5 +1,5 @@
 #set ($canEditOrDeleteProject = $data.getSession().getAttribute("userHelper").isOwner($project) ||
-    $turbineUtils.isSiteAdmin($user))
+    $turbineUtils.isSiteAdmin($user) || $user.checkRole("Privileged"))
 <link rel='stylesheet' href='$content.getURI("style/protocols.css")' />
 <DIV id="visitWrapper">
     <TABLE class="visit">

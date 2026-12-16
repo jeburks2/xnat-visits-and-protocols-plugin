@@ -38,7 +38,7 @@ import javax.inject.Inject;
 import java.util.*;
 
 public class SubjectVisitInfo {
-    private org.apache.log4j.Logger logger = org.apache.log4j.Logger.getLogger(SubjectVisitInfo.class);
+    private org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(SubjectVisitInfo.class);
     private ProtocolExceptionService _service;
     private XnatSubjectdata subject;
     private String currentProject;
@@ -664,7 +664,7 @@ public class SubjectVisitInfo {
         for (VisitInfo visitInfo : visits) {
             if (!visitInfo.getClosed()) { // visit to add to must be open
                 // any open visit will do if we're not restricted (and an owner)
-                if (protocol.getAllowUnexpectedExperiments() && (UserHelper.getUserHelperService(user).isOwner(subject.getProject()) || Roles.isSiteAdmin(user))) {
+                if (protocol.getAllowUnexpectedExperiments() && (UserHelper.getUserHelperService(user).isOwner(subject.getProject()) || ProtocolPermissions.isAdminOrPrivileged(user))) {
                     validVisits.add(visitInfo);
                 }
                 else {

@@ -10,6 +10,7 @@
 package org.nrg.xnat.restlet.extensions;
 
 import org.apache.commons.logging.Log;
+import org.nrg.xnat.protocol.util.ProtocolPermissions;
 import org.apache.commons.logging.LogFactory;
 import org.nrg.xdat.security.helpers.Roles;
 import org.nrg.xnat.protocol.entities.ProjectProtocol;
@@ -63,7 +64,7 @@ public class ProtocolResource extends AbstractProtocolResource {
     public void handleDelete() {
         // check to make sure user is on the white list for the protocol
         Protocol protocol = getProtocolService().getProtocolById(protocolId);
-        if (protocol == null || (!Roles.isSiteAdmin(getUser()) && !protocol.getUserWhiteList().contains(getUser().getUsername()))) {
+        if (protocol == null || (!ProtocolPermissions.isAdminOrPrivileged(getUser()) && !protocol.getUserWhiteList().contains(getUser().getUsername()))) {
             getResponse().setStatus(Status.CLIENT_ERROR_FORBIDDEN);
             return;
         }
@@ -132,7 +133,7 @@ public class ProtocolResource extends AbstractProtocolResource {
                 }
                 //protocol part of an existing lineage
                 if (theLineage != null) {
-                    if(!Roles.isSiteAdmin(getUser()) && !theLineage.getUserWhiteList().contains(getUser().getUsername())) {
+                    if(!ProtocolPermissions.isAdminOrPrivileged(getUser()) && !theLineage.getUserWhiteList().contains(getUser().getUsername())) {
                         this.getResponse().setStatus(Status.CLIENT_ERROR_FORBIDDEN);
                         getResponse().setEntity("You are attempting to modify a protocol to which you do not have access.", MediaType.TEXT_PLAIN);
                         return;
@@ -154,7 +155,7 @@ public class ProtocolResource extends AbstractProtocolResource {
                 else {
                     // only users who are owners of at least one project should be able to create protocols
                     Collection<GrantedAuthority> authorities = (Collection<GrantedAuthority>)getUser().getAuthorities();
-                    boolean allowed =  Roles.isSiteAdmin(getUser()); // site admins and owners of at least one project are allowed to create protocols
+                    boolean allowed =  ProtocolPermissions.isAdminOrPrivileged(getUser()); // site admins and owners of at least one project are allowed to create protocols
                     for (GrantedAuthority authority : authorities) {
                         if (allowed || authority.getAuthority().endsWith("_owner")) {
                             allowed = true;
@@ -200,7 +201,7 @@ public class ProtocolResource extends AbstractProtocolResource {
             if (isQueryVariableTrueHelper(this.getQueryVariable("projectsUsing"))) {
                 // check to make sure user is on the white list for the protocol
                 Protocol protocol = getProtocolService().getProtocolById(protocolId);
-                if (protocol == null || (!Roles.isSiteAdmin(getUser()) && !protocol.getUserWhiteList().contains(getUser().getUsername()))) {
+                if (protocol == null || (!ProtocolPermissions.isAdminOrPrivileged(getUser()) && !protocol.getUserWhiteList().contains(getUser().getUsername()))) {
                     throw new ResourceException(Status.CLIENT_ERROR_NOT_FOUND, "Could not locate protocol with id " + protocolId +".");
                 }
                 try {
@@ -231,7 +232,7 @@ public class ProtocolResource extends AbstractProtocolResource {
 
                 if (protocol != null) {
                     try {
-                        if (!Roles.isSiteAdmin(getUser()) && !protocol.getUserWhiteList().contains(getUser().getUsername())) {
+                        if (!ProtocolPermissions.isAdminOrPrivileged(getUser()) && !protocol.getUserWhiteList().contains(getUser().getUsername())) {
                             throw new ResourceException(Status.CLIENT_ERROR_NOT_FOUND, "Could not locate protocol with id " + protocolId +".");
                         }
                         ProtocolWrapper wrapper = new ProtocolWrapper(protocol);

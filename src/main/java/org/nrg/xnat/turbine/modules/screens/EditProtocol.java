@@ -9,13 +9,14 @@
 
 package org.nrg.xnat.turbine.modules.screens;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.turbine.util.RunData;
 import org.apache.velocity.context.Context;
 import org.nrg.xdat.turbine.modules.screens.SecureScreen;
 
 public class EditProtocol extends SecureScreen {
-    public final static Logger logger = Logger.getLogger(EditProtocol.class);
+    public final static Logger logger = LoggerFactory.getLogger(EditProtocol.class);
     @Override
     protected void doBuildTemplate(RunData data, Context context) throws Exception {
         ProtocolHelper.setupDataTypes(data, context);

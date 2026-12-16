@@ -10,6 +10,7 @@
 package org.nrg.xnat.protocol.services.impl.hibernate;
 
 import org.apache.commons.logging.Log;
+import org.nrg.xnat.protocol.util.ProtocolPermissions;
 import org.apache.commons.logging.LogFactory;
 import org.nrg.framework.orm.hibernate.AbstractHibernateEntityService;
 import org.nrg.xdat.om.XnatProjectdata;
@@ -72,7 +73,7 @@ public class HibernateProtocolService extends AbstractHibernateEntityService<Pro
         List<Protocol> candidateList = getDao().findAvailable();
         List<Protocol> returnList = new ArrayList<Protocol>();
         for (Protocol protocol : candidateList) {
-            if (protocol.getUserWhiteList().contains(user.getUsername()) || Roles.isSiteAdmin(user)) {
+            if (protocol.getUserWhiteList().contains(user.getUsername()) || ProtocolPermissions.isAdminOrPrivileged(user)) {
                 returnList.add(protocol);
             }
         }
@@ -99,7 +100,7 @@ public class HibernateProtocolService extends AbstractHibernateEntityService<Pro
                     if (projectProtocol.isEnabled()) {
                         XnatProjectdata project = XnatProjectdata.getProjectByIDorAlias(projectProtocol.getProjectId(), (UserI) user, false);
                         try {
-                            if(project.canEdit(user)) {
+                            if(ProtocolPermissions.isAdminOrPrivileged(user) || project.canEdit(user)) {
                                 results.add(projectProtocol);
                             }
                         } catch (Exception e) {

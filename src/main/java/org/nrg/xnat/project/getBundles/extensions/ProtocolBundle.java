@@ -34,7 +34,8 @@ import org.nrg.xft.utils.SaveItemHelper;
 import java.sql.SQLException;
 import java.util.*;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.nrg.xnat.protocol.entities.Protocol;
 import org.nrg.xnat.protocol.entities.subentities.ExpectedExperiment;
 import org.nrg.xnat.protocol.entities.subentities.VisitType;
@@ -44,7 +45,7 @@ import org.nrg.xnat.protocol.services.ProjectProtocolService;
  * Created by jcleve01 on 2/25/15.
  */
 public class ProtocolBundle implements BaseXnatProjectdata.AddBundlesI {
-    static Logger logger = Logger.getLogger(ProtocolBundle.class);
+    static Logger logger = LoggerFactory.getLogger(ProtocolBundle.class);
 
     UserI user;
     List<XdatStoredSearch> storedSearches;

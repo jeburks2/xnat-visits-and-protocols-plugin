@@ -43,3 +43,13 @@ Protocol Management: https://wiki.xnat.org/pages/viewpage.action?pageId=21037137
 
 For Researchers & Data Collection Personnel
 Subject Visit Workflow: https://wiki.xnat.org/pages/viewpage.action?pageId=21495813
+
+## Fork notes (Java 21 / XNAT 1.10)
+
+This fork ports the plugin (based on the NRG Bitbucket eln-protocols master) to build on **Java 21**,
+**Gradle 9.4** and **XNAT 1.10.x**.
+
+- Build: `./gradlew jar` -> `build/libs/protocols-<version>.jar`; copy to the XNAT `plugins` directory and restart Tomcat.
+- AngularJS, UI-Bootstrap and Bootstrap are bundled in the plugin (no CDN), because XNAT sends a
+  Content-Security-Policy of `script-src 'self'`.
+- Users with the XNAT **Privileged** role have the same protocol-management rights as site administrators.

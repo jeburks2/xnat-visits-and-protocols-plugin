@@ -9,7 +9,6 @@
 
 package org.nrg.xnat.protocol.util;
 
-import groovy.util.logging.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.action.ServerException;
@@ -38,11 +37,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-@Slf4j
 public class ProtocolVisitSubjectHelper {
     //protected Map<XnatPvisitdata, List<ExperimentAssessorContainer>> visits = null;
 
-    public static org.apache.log4j.Logger logger = org.apache.log4j.Logger.getLogger(ProtocolVisitSubjectHelper.class);
+    public static org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(ProtocolVisitSubjectHelper.class);
     private static ProtocolService protocolService = null;
     private static ProtocolExceptionService protocolExceptionService = null;
     private static ProjectProtocolService projectProtocolService = null;
@@ -283,7 +281,7 @@ public class ProtocolVisitSubjectHelper {
         Protocol protocol = vt.getProtocol();
         
         boolean unexpectedOk = protocol.getAllowUnexpectedExperiments() &&
-                (UserHelper.getUserHelperService(user).isOwner(projectId) || !Roles.isSiteAdmin(user));
+                (UserHelper.getUserHelperService(user).isOwner(projectId) || !ProtocolPermissions.isAdminOrPrivileged(user));
         if (!unexpectedOk &&
                 ProtocolVisitSubjectHelper.visitHasExperiment(visitId, dataType, subtype, exptLabel)) {
             throw new ServerException(Status.CLIENT_ERROR_BAD_REQUEST, "Subject " + subjectId

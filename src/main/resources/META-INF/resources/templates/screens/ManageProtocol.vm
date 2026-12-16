@@ -45,9 +45,9 @@
 	</div>
 </div>
 
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-resource.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular-resource.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/ui-bootstrap-tpls.js"></script>
 
 <link rel='stylesheet' href='$content.getURI("style/protocols.css")' />
 <script src="$content.getURI('')/scripts/protocols/common.js"></script>
@@ -67,22 +67,16 @@ $(document).ready(function(){
   // Stupid hack to reload the page when Angular doesn't initialize properly for some reason (probably due to all the YUI crap on the page)
   setTimeout(function(){
     if(!$('.ng-scope')[0]){
-      location.reload();
-    }
-		$('#mylogger').next().append('<small id="protocolsMetaData" onmouseover="showChangeset();" onmouseout="showBuildDate();" style="float:right; color: #888; font-size: 10px;">$protocolsModule.getModuleId() module <span id="moduleBuildDate">built: $protocolsModule.getBuildDate()</span><span id="moduleChangeset" style="display:none;">changeset: $protocolsModule.getChangeset()</span></small>');
+      // Bounded retry: never reload more than twice, so a real failure is visible instead of looping forever.
+      var key = 'protocolsReload:'+location.pathname, n = parseInt(sessionStorage.getItem(key)||'0', 10);
+      if(n < 2){ sessionStorage.setItem(key, n+1); location.reload(); }
+      else { console.error('Protocols: AngularJS failed to initialize.'); }
+    } else { sessionStorage.removeItem('protocolsReload:'+location.pathname); }
   }, 100);
 });
-function showBuildDate(){
-	$("#moduleBuildDate").show();
-	$("#moduleChangeset").hide();
-};
-function showChangeset(){
-	$("#moduleBuildDate").hide();
-	$("#moduleChangeset").show();
-};
 
 //Turn this into a service
-#if ($user.isSiteAdmin())
+#if ($user.isSiteAdmin() || $user.checkRole("Privileged"))
   var getExistingProjectsUrl = '$content.getURI('')/data/projects?format=application/json&sortBy=name&'+noCache();
 #else
   var getExistingProjectsUrl = '$content.getURI('')/data/projects?format=application/json&sortBy=name&owner=true&'+noCache();

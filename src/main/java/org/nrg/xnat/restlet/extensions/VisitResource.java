@@ -10,6 +10,7 @@
 package org.nrg.xnat.restlet.extensions;
 
 import org.apache.commons.logging.Log;
+import org.nrg.xnat.protocol.util.ProtocolPermissions;
 import org.apache.commons.logging.LogFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.nrg.xdat.om.XnatProjectdata;
@@ -158,14 +159,14 @@ public class VisitResource extends AbstractProtocolResource{
 						try {
 							WorkflowUtils.fail(wrk, c);
 						} catch (Exception e1) {
-							logger.error("",e1);
+							_log.error("",e1);
 						}
-						logger.error("",e);
+						_log.error("",e);
 						this.getResponse().setStatus(Status.SERVER_ERROR_INTERNAL);
                         getResponse().setEntity("Error deleting visit.", MediaType.TEXT_PLAIN);
                     }
 				} catch (EventRequirementAbsent e1) {
-					logger.error("",e1);
+					_log.error("",e1);
 					this.getResponse().setStatus(Status.CLIENT_ERROR_FORBIDDEN);
                     getResponse().setEntity("Error deleting visit.", MediaType.TEXT_PLAIN);
                 }
@@ -173,7 +174,7 @@ public class VisitResource extends AbstractProtocolResource{
 		} catch (Exception e) {
 			this.getResponse().setStatus(Status.SERVER_ERROR_INTERNAL);
             getResponse().setEntity("Error deleting visit.", MediaType.TEXT_PLAIN);
-            logger.error("",e);
+            _log.error("",e);
 		}
 	}
 	
@@ -183,7 +184,7 @@ public class VisitResource extends AbstractProtocolResource{
 	}
 	@Override
 	public void handlePost(){
-        if (!UserHelper.getUserHelperService(getUser()).isOwner(project.getId()) && !Roles.isSiteAdmin(getUser())) {
+        if (!UserHelper.getUserHelperService(getUser()).isOwner(project.getId()) && !ProtocolPermissions.isAdminOrPrivileged(getUser())) {
             this.getResponse().setStatus(Status.CLIENT_ERROR_FORBIDDEN);
             getResponse().setEntity("Specified user account has insufficient privileges for subjects in this project.", MediaType.TEXT_PLAIN);
             return;

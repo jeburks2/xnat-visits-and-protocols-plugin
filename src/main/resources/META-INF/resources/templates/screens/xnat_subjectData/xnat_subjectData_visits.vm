@@ -4,7 +4,7 @@
 
 #set($project = $om.getProject())
 #set ($canEditOrDeleteProject = $data.getSession().getAttribute("userHelper").isOwner($project) ||
-    $turbineUtils.isSiteAdmin($user))
+    $turbineUtils.isSiteAdmin($user) || $user.checkRole("Privileged"))
 <div id="visitWrapper">
     ##set ($nextVisits = 1)
     #foreach ($visit in $SubjectVisitInfo.getVisits())

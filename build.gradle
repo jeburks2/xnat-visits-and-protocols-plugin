@@ -11,9 +11,7 @@ import org.gradle.internal.jvm.Jvm
 
 buildscript {
     ext {
-        vXnatF = '1.8.5'
-        vXnat = '1.8.5'
-	    pluginAppName = "Visits and Protocols"
+        vXnat = "1.10.1"
     }
 }
 
@@ -21,59 +19,85 @@ plugins {
     id "idea"
     id "java"
     id "maven-publish"
-    id "com.palantir.git-version" version "0.12.1"
-    id "io.spring.dependency-management" version "1.0.9.RELEASE"
-    id "io.franzbecker.gradle-lombok" version "4.0.0"
-    id "net.linguica.maven-settings" version "0.5"
+    id "io.spring.dependency-management" version "1.1.7"
 }
 
-group 'com.radiologics.plugins'
-version '1.0.30-SNAPSHOT'
-
+group = "com.radiologics.plugins"
+version = "1.0.30-java21"
 
 repositories {
     mavenLocal()
-    maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
-    maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+    maven { url = "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
+    maven { url = "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     mavenCentral()
 }
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
-dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnatF}"
+configurations {
+    all {
+        exclude group: "log4j"
+        exclude group: "net.logstash.logback"
+        exclude group: "org.nrg", module: "pipelineBase"
+        exclude group: "org.nrg", module: "pipelineBuild"
+        exclude group: "org.nrg", module: "pipelineWorkflow"
+        exclude group: "org.nrg", module: "pipelineXNAT"
+        exclude group: "org.nrg.xnat.pipeline"
+        exclude group: "org.slf4j", module: "jcl-over-slf4j"
+        exclude group: "org.slf4j", module: "jul-to-slf4j"
+        exclude group: "org.slf4j", module: "slf4j-simple"
+    }
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.nrg:parent:${vXnat}"
+    }
+    generatedPomCustomization {
+        enabled = false
+    }
 }
 
 dependencies {
+    implementation platform("org.nrg:parent:${vXnat}")
+    compileOnly "org.projectlombok:lombok"
+    annotationProcessor "org.projectlombok:lombok"
     annotationProcessor "org.nrg:framework"
-    implementation("org.nrg.xnat:web:${vXnatF}") {
-        transitive = false
-    }
-    implementation("org.nrg.xnat:xnat-data-models") {
-        transitive = false
-    }
-    implementation("org.nrg.xdat:core") {
-        transitive = false
-    }
+
+    implementation "org.nrg.xnat:web"
+    implementation "org.nrg.xdat:core"
     implementation "org.nrg:notify"
     implementation "org.nrg:prefs"
     implementation "org.nrg:config"
     implementation "org.nrg:framework"
 
     implementation "org.reflections:reflections"
-    implementation "javax.servlet:javax.servlet-api"
-
-    implementation(group: 'turbine', name: 'turbine', version: '2.3.3') {
-        transitive = false
+    compileOnly "javax.servlet:javax.servlet-api"
+    implementation("turbine:turbine") {
+        exclude group: "commons-dbcp"
+        exclude group: "commons-email"
+        exclude group: "commons-pool"
+        exclude group: "fulcrum"
+        exclude group: "javax.activation", module: "activation"
+        exclude group: "javax.mail"
+        exclude group: "javax.servlet"
+        exclude group: "jython"
+        exclude group: "xalan"
+        exclude group: "xml-apis"
+        exclude group: "log4j", module: "log4j"
+        exclude group: "berkeleydb"
+        exclude group: "javax.sql"
+        exclude group: "jndi"
+        exclude group: "mysql"
+        exclude group: "tomcat"
+        exclude group: "xerces"
+        exclude group: "velocity", module: "texen"
+        exclude group: "jamon", module: "jamon"
     }
-    implementation(group: 'org.apache.velocity', name: 'velocity', version: '1.7') {
-        transitive = false
-    }
-    implementation(group: 'ecs', name: 'ecs', version: '1.4.2') {
-        transitive = false
-    }
-
+    compileOnly("org.apache.velocity:velocity") { transitive = false }
     implementation "commons-fileupload:commons-fileupload"
     implementation "org.restlet:org.restlet"
     implementation "org.quartz-scheduler:quartz"
@@ -81,112 +105,17 @@ dependencies {
     implementation "org.springframework:spring-context-support"
     implementation "org.springframework:spring-context"
     implementation "org.springframework.security:spring-security-acl"
-    implementation "org.springframework.security:spring-security-aspects"
     implementation "org.springframework.security:spring-security-config"
     implementation "org.springframework.security:spring-security-ldap"
-    implementation "org.springframework.security:spring-security-taglibs"
     implementation "io.springfox:springfox-swagger2"
-    implementation "io.springfox:springfox-swagger-ui"
-    implementation "org.codehaus.groovy:groovy-all"
-    testImplementation "junit:junit"
-    testImplementation "org.springframework:spring-test"
-    testImplementation "org.hamcrest:hamcrest-library"
-    testImplementation "javax.servlet:javax.servlet-api"
-    testImplementation "com.h2database:h2"
-    implementation "log4j:log4j"
 }
 
-configurations {
-    implementation.extendsFrom(implementAndInclude)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
 }
 
-// TODO: This tells the compiler where to find source code. This isn't required in a standard build,
-// but the XNAT data builder generates code from XNAT data-type schemas that the compiler needs to know about.
-sourceSets {
-    main {
-        java {
-            srcDir 'src/main/java'
-            srcDir 'build/xnat-generated/src/main/java'
-        }
-        resources {
-            srcDir 'src/main/resources'
-            srcDir 'build/xnat-generated/src/main/resources'
-        }
+jar {
+    manifest {
+        attributes "Implementation-Version": project.version
     }
-}
-
-
-
-task sourceJar(type: Jar, dependsOn: classes) {
-    from sourceSets.main.allSource
-}
-
-task javadocJar(type: Jar, dependsOn: javadoc) {
-    from javadoc.destinationDir
-}
-
-publishing.publications {
-    mavenJava(MavenPublication) {
-        from components.java
-
-        artifact sourceJar {
-            classifier "sources"
-        }
-
-        artifact javadocJar {
-            classifier "javadoc"
-        }
-
-        pom.withXml {
-            def root = asNode()
-            root.appendNode('name', 'XNAT Visits And Protocols Plugin')
-            root.appendNode('description', '')
-            root.appendNode('url', 'https://github.com/nrgxnat/protocols-plugin')
-            root.appendNode('inceptionYear', '2016')
-
-            def scm = root.appendNode('scm')
-            scm.appendNode('url', 'https://github.com/nrgxnat/protocols-plugin')
-            scm.appendNode('connection', 'scm:https://jcleve01@github.com/nrgxnat/protocols-plugin.git')
-            scm.appendNode('developerConnection', 'scm:https://jcleve01@github.com/nrgxnat/protocols-plugin.git')
-
-            def license = root.appendNode('licenses').appendNode('license')
-            license.appendNode('name', 'Simplified BSD 2-Clause License')
-            license.appendNode('url', 'http://xnat.org/about/license.php')
-            license.appendNode('distribution', 'repo')
-
-            def developers = root.appendNode('developers')
-            def clevelandj = developers.appendNode('developer')
-            clevelandj.appendNode('id', 'clevelandj')
-            clevelandj.appendNode('name', 'Justin Cleveland')
-            clevelandj.appendNode('email', 'clevelandj@wustl.edu')
-            def rherrick = developers.appendNode('developer')
-            rherrick.appendNode('id', 'rherrick')
-            rherrick.appendNode('name', 'Rick Herrick')
-            rherrick.appendNode('email', 'jrherrick@wustl.edu')
-            def mohana = developers.appendNode('developer')
-            mohana.appendNode('id', 'mohana')
-            mohana.appendNode('name', 'Mohana Ramaratnam')
-            mohana.appendNode('email', 'mohanaramaratnam@flywheel.io')
-        }
-    }
-}
-
-publishing.repositories {
-    maven {
-        credentials {
-            // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
-            // line in the form -PrepoUsername=foo -PrepoPassword=bar.
-            username propertyWithDefault('repoUsername', 'username')
-            password propertyWithDefault('repoPassword', 'password')
-        }
-        if (project.version.endsWith('-SNAPSHOT')) {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
-        } else {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
-        }
-    }
-}
-
-def propertyWithDefault(String name, Object value) {
-    hasProperty(name) ? property(name) : value
 }

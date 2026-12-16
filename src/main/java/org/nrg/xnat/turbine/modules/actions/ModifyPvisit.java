@@ -9,7 +9,8 @@
 
 package org.nrg.xnat.turbine.modules.actions;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.turbine.util.RunData;
 import org.apache.velocity.context.Context;
 import org.nrg.xdat.XDAT;
@@ -36,7 +37,7 @@ import org.nrg.xnat.utils.WorkflowUtils;
 import java.util.Date;
 
 public class ModifyPvisit extends SecureAction {
-    static Logger logger = Logger.getLogger(ModifyPvisit.class);
+    static Logger logger = LoggerFactory.getLogger(ModifyPvisit.class);
     private ProtocolVisitSubjectHelper protocolHelper = new ProtocolVisitSubjectHelper();
 
     public void doPerform(RunData data, Context context) throws Exception {

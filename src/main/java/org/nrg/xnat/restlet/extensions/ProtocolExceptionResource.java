@@ -10,6 +10,7 @@
 package org.nrg.xnat.restlet.extensions;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xnat.protocol.util.ProtocolPermissions;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.nrg.xdat.om.XnatProjectdata;
@@ -114,7 +115,7 @@ public class ProtocolExceptionResource extends AbstractProtocolResource {
 
     @Override
     public boolean allowPost() {
-        return (Roles.isSiteAdmin(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(project.getId()));
+        return (ProtocolPermissions.isAdminOrPrivileged(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(project.getId()));
     }
 
     @Override
@@ -158,7 +159,7 @@ public class ProtocolExceptionResource extends AbstractProtocolResource {
 
     @Override
     public boolean allowDelete() {
-        return (Roles.isSiteAdmin(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(project.getId()));
+        return (ProtocolPermissions.isAdminOrPrivileged(getUser()) || UserHelper.getUserHelperService(getUser()).isOwner(project.getId()));
     }
 
     @Override

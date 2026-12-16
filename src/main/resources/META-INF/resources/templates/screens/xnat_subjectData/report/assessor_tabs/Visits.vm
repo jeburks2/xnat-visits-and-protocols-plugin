@@ -100,12 +100,12 @@ YAHOO.util.Event.onDOMReady( function() {
 
 <!-- Upgraded to AngularJS 1.8.2 -->
 
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="$content.getURI('')/style/lib/bootstrap4/bootstrap.min.css">
 <link rel='stylesheet' href='$content.getURI("style/protocols.css")' />
 
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-resource.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular-resource.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/ui-bootstrap-tpls.js"></script>
 <script src="$content.getURI('')/scripts/protocols/common.js"></script>
 <script src="$content.getURI('')/scripts/protocols/visits.js"></script>
 <script src="$content.getURI('')/scripts/protocols/services.js"></script>

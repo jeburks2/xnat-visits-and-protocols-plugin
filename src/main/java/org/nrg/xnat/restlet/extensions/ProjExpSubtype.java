@@ -10,6 +10,7 @@
 package org.nrg.xnat.restlet.extensions;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xnat.protocol.util.ProtocolPermissions;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.nrg.xdat.om.XnatExperimentdata;
@@ -171,7 +172,7 @@ public class ProjExpSubtype extends AbstractProtocolResource {
 
         // If unexpected experiments are not allowed, check if we have them
         boolean unexpectedOk = protocol.getAllowUnexpectedExperiments() &&
-                (UserHelper.getUserHelperService(getUser()).isOwner(projectId) || !Roles.isSiteAdmin(getUser()));
+                (UserHelper.getUserHelperService(getUser()).isOwner(projectId) || !ProtocolPermissions.isAdminOrPrivileged(getUser()));
         if (!unexpectedOk) {
             String unexpectedMsg = null;
             String dataType = experiment.getXSIType();

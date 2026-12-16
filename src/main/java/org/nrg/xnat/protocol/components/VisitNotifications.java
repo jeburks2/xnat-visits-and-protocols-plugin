@@ -1,6 +1,5 @@
 package org.nrg.xnat.protocol.components;
 
-import groovy.util.logging.Slf4j;
 import org.nrg.framework.task.XnatTask;
 import org.nrg.framework.task.services.XnatTaskService;
 import org.nrg.xdat.XDAT;
@@ -20,7 +19,6 @@ import java.util.List;
 
 @Component
 @XnatTask(taskId = "VisitNotifications", description = "Visit Notifier", defaultExecutionResolver = "SingleNodeExecutionResolver")
-@Slf4j
 public class VisitNotifications extends AbstractXnatTask {
 
     @Autowired

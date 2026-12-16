@@ -1,4 +1,4 @@
-#if($canEditOrDeleteProject)
+#if($canEditOrDeleteProject || $user.isSiteAdmin() || $user.checkRole("Privileged"))
 <div id="projectApp" ng-app="projectProtocol">
 	<div id="projectController" ng-controller="ProjectProtocolController" class="ng-cloak">
 		<div>
@@ -254,9 +254,9 @@ function handleProtocolError(err) {
 </script>
 #end
 
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-resource.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/angular-resource.min.js"></script>
+<script src="$content.getURI('')/scripts/protocols/lib/ui-bootstrap-tpls.js"></script>
 
 <link rel='stylesheet' href='$content.getURI("style/protocols.css")' />
 <script src="$content.getURI('')/scripts/protocols/common.js"></script>

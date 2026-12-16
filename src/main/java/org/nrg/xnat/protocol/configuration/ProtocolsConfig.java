@@ -9,7 +9,6 @@
 
 package org.nrg.xnat.protocol.configuration;
 
-import groovy.util.logging.Slf4j;
 import org.nrg.framework.annotations.XnatPlugin;
 import org.nrg.xnat.protocol.components.VisitNotifications;
 import org.slf4j.Logger;
@@ -32,7 +31,6 @@ import org.springframework.scheduling.support.CronTrigger;
 				"org.nrg.xnat.protocol.components",
 				"org.nrg.xnat.protocol.api"})
 
-@Slf4j
 @EnableScheduling
 public class ProtocolsConfig {
 

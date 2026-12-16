@@ -9,7 +9,8 @@
 
 package org.nrg.xnat.restlet.extensions;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.nrg.xdat.om.XnatExperimentdata;
 import org.nrg.xdat.om.XnatProjectdata;
@@ -37,7 +38,7 @@ import java.util.Map;
 @XnatRestlet({"/projects/{PROJECT_ID}/subjects/{SUBJECT_ID}/visits"})
 public class ProjSubVisitList extends SecureResource {
 
-    static Logger logger = Logger.getLogger(ProjSubVisitList.class);
+    static Logger logger = LoggerFactory.getLogger(ProjSubVisitList.class);
 
     XnatProjectdata proj = null;
     XnatSubjectdata subject = null;
